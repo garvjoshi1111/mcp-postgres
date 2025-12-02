@@ -1,0 +1,20 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "mcp-postgres"
+version = "0.1.0"
+description = "MCP server for PostgreSQL — schema inspection and safe query execution"
+requires-python = ">=3.11"
+dependencies = [
+    "mcp[cli]>=1.0.0",
+    "psycopg2-binary>=2.9.9",
+    "python-dotenv>=1.0.1",
+]
+
+[project.scripts]
+mcp-postgres = "mcp_postgres.server:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/mcp_postgres"]
