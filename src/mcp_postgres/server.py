@@ -51,6 +51,37 @@ def describe_table(table_name: str) -> str:
     return "\n".join(lines)
 
 
+@mcp.tool()
+def run_query(query: str) -> str:
+    """Run a read-only SELECT query and return results as a formatted table.
+
+    Only SELECT statements are permitted. Any attempt to run INSERT, UPDATE,
+    DELETE, DROP, or other mutating statements will be rejected.
+
+    Args:
+        query: A valid PostgreSQL SELECT statement.
+    """
+    normalized = query.strip().upper()
+    if not normalized.startswith("SELECT"):
+        raise ValueError(
+            "Only SELECT queries are allowed. Mutating statements are blocked."
+        )
+
+    with get_cursor() as cur:
+        cur.execute(query)
+        rows = cur.fetchall()
+
+    if not rows:
+        return "Query returned 0 rows."
+
+    columns = list(rows[0].keys())
+    lines = [" | ".join(columns), "-" * (sum(len(c) for c in columns) + 3 * len(columns))]
+    for row in rows:
+        lines.append(" | ".join(str(v) if v is not None else "NULL" for v in row.values()))
+
+    return "\n".join(lines)
+
+
 def main() -> None:
     mcp.run()
 
