@@ -51,6 +51,18 @@ def describe_table(table_name: str) -> str:
     return "\n".join(lines)
 
 
+@mcp.resource("schema://tables")
+def get_schema() -> str:
+    """Full schema dump: every table in the public schema with its columns."""
+    tables = list_tables()
+    if not tables:
+        return "No tables found in the public schema."
+    parts = []
+    for table in tables:
+        parts.append(f"## {table}\n{describe_table(table)}")
+    return "\n\n".join(parts)
+
+
 @mcp.tool()
 def run_query(query: str) -> str:
     """Run a read-only SELECT query and return results as a formatted table.
